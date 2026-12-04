@@ -1,7 +1,8 @@
 import json
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import List
+from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,11 +35,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+LOCAL_TZ = ZoneInfo("Asia/Kolkata")
+
 
 def as_utc(dt: datetime) -> datetime:
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
+
+
+def local_date_from_utc(dt: datetime) -> date:
+    return as_utc(dt).astimezone(LOCAL_TZ).date()
 
 
 @app.get("/api/health")
@@ -124,7 +131,9 @@ def get_staff_details(
 
     by_day = defaultdict(list)
     for log in logs:
-        by_day[log.log_date].append(as_utc(log.logged_at))
+        utc_ts = as_utc(log.logged_at)
+        day_key = local_date_from_utc(utc_ts)
+        by_day[day_key].append(utc_ts)
 
     days: List[DaySummary] = []
     for day in sorted(by_day.keys(), reverse=True):
