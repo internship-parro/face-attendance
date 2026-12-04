@@ -35,6 +35,12 @@ app.add_middleware(
 )
 
 
+def as_utc(dt: datetime) -> datetime:
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
@@ -60,7 +66,7 @@ def list_staff(_: str = Depends(require_admin), db: Session = Depends(get_db)):
             staff_code=s.staff_code,
             full_name=s.full_name,
             sample_count=len(s.samples),
-            created_at=s.created_at,
+            created_at=as_utc(s.created_at),
         )
         for s in staff_rows
     ]
@@ -95,7 +101,7 @@ def create_staff(
         staff_code=staff.staff_code,
         full_name=staff.full_name,
         sample_count=len(staff.samples),
-        created_at=staff.created_at,
+        created_at=as_utc(staff.created_at),
     )
 
 
@@ -118,7 +124,7 @@ def get_staff_details(
 
     by_day = defaultdict(list)
     for log in logs:
-        by_day[log.log_date].append(log.logged_at)
+        by_day[log.log_date].append(as_utc(log.logged_at))
 
     days: List[DaySummary] = []
     for day in sorted(by_day.keys(), reverse=True):
@@ -140,7 +146,7 @@ def get_staff_details(
         staff_code=staff.staff_code,
         full_name=staff.full_name,
         sample_count=len(staff.samples),
-        created_at=staff.created_at,
+        created_at=as_utc(staff.created_at),
         days=days,
     )
 
@@ -185,7 +191,7 @@ def recognize_face(payload: RecognizeRequest, db: Session = Depends(get_db)):
             staff_code=staff.staff_code,
             full_name=staff.full_name,
             distance=round(distance, 4),
-            logged_at=recent_log.logged_at,
+            logged_at=as_utc(recent_log.logged_at),
             cooldown_skipped=True,
         )
 
@@ -203,6 +209,6 @@ def recognize_face(payload: RecognizeRequest, db: Session = Depends(get_db)):
         staff_code=staff.staff_code,
         full_name=staff.full_name,
         distance=round(distance, 4),
-        logged_at=log_entry.logged_at,
+        logged_at=as_utc(log_entry.logged_at),
         cooldown_skipped=False,
     )
