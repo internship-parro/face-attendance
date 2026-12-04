@@ -121,7 +121,7 @@ export default function HomePage() {
   }, [])
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50/40 md:flex-row">
+    <div className="relative flex min-h-screen flex-col bg-linear-to-br from-slate-100 via-slate-50 to-indigo-50/40 md:flex-row">
       <Link
         to="/admin/login"
         aria-label="Admin login"

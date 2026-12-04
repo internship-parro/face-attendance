@@ -56,11 +56,6 @@ export default function StaffListPage() {
     )
   }, [staff, search])
 
-  const totalSamples = useMemo(
-    () => staff.reduce((acc, member) => acc + (member.sample_count || 0), 0),
-    [staff],
-  )
-
   async function handleDelete(member) {
     const confirmed = window.confirm(`Remove ${member.full_name} (${member.staff_code})?`)
     if (!confirmed) return
@@ -88,7 +83,7 @@ export default function StaffListPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50/40 p-6">
+    <div className="min-h-screen bg-linear-to-br from-slate-100 via-slate-50 to-indigo-50/40 p-6">
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/90">
           <div>
@@ -126,24 +121,15 @@ export default function StaffListPage() {
           </div>
         </header>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/90">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Enrolled staff
-            </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{staff.length}</p>
-          </div>
-          <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/90">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Total face vectors
-            </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{totalSamples}</p>
-          </div>
-        </div>
-
         <main className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/90">
           <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <h2 className="text-base font-bold text-slate-900">Staff members</h2>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-base font-bold text-slate-900">Staff members</h2>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                {staff.length} total
+              </span>
+            </div>
+
             <input
               type="search"
               value={search}

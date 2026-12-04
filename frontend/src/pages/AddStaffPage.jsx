@@ -94,7 +94,7 @@ export default function AddStaffPage() {
     analysis?.quality?.reason || 'Point the camera at your face to see the 5-point alignment check.'
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50/40 p-6">
+    <div className="min-h-screen bg-linear-to-br from-slate-100 via-slate-50 to-indigo-50/40 p-6">
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/90">
           <div>
