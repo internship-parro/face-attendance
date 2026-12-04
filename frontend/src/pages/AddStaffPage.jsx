@@ -1,22 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CameraView from '../components/CameraView'
 import { authFetch, getToken } from '../lib/auth'
 
 const TARGET_SAMPLES = 5
 
-function createPlaceholderEmbedding(sampleIndex) {
-  // Temporary test vector for Stage 3 before Stage 4 connects @vladmandic/face-api
-  return Array.from({ length: 128 }, (_, i) =>
-    Number((((sampleIndex + 1) * 0.013 + (i % 17) * 0.007) % 1).toFixed(4)),
-  )
-}
-
 export default function AddStaffPage() {
   const navigate = useNavigate()
   const [staffCode, setStaffCode] = useState('')
   const [fullName, setFullName] = useState('')
   const [samples, setSamples] = useState([])
+  const [analysis, setAnalysis] = useState(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -27,11 +21,23 @@ export default function AddStaffPage() {
     }
   }, [navigate])
 
+  const handleAnalysisChange = useCallback((nextAnalysis) => {
+    setAnalysis(nextAnalysis)
+  }, [])
+
+  const canCapture =
+    samples.length < TARGET_SAMPLES &&
+    Boolean(analysis?.quality?.ready) &&
+    Array.isArray(analysis?.descriptor) &&
+    analysis.descriptor.length === 128
+
   function handleCaptureSample() {
     setError('')
-    if (samples.length >= TARGET_SAMPLES) return
-    const nextVector = createPlaceholderEmbedding(samples.length)
-    setSamples((prev) => [...prev, nextVector])
+    if (!canCapture) {
+      setError(analysis?.quality?.reason || 'Wait for a clear face with 5 detected points.')
+      return
+    }
+    setSamples((prev) => [...prev, analysis.descriptor])
   }
 
   function handleResetSamples() {
@@ -83,6 +89,9 @@ export default function AddStaffPage() {
     }
   }
 
+  const qualityMessage =
+    analysis?.quality?.reason || 'Point the camera at your face to see the 5-point alignment check.'
+
   return (
     <div className="min-h-screen bg-slate-100 p-6">
       <div className="mx-auto max-w-4xl">
@@ -90,7 +99,7 @@ export default function AddStaffPage() {
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Add staff member</h1>
             <p className="text-sm text-slate-500">
-              Enter details and capture {TARGET_SAMPLES} face samples.
+              Align your face using the 5-point check and capture {TARGET_SAMPLES} face vectors.
             </p>
           </div>
           <Link
@@ -163,14 +172,18 @@ export default function AddStaffPage() {
                 ))}
               </div>
 
-              <p className="mt-2.5 text-xs text-slate-500">
-                Stage 3 records placeholder samples; real face-vector capture connects in Stage 4.
+              <p
+                className={`mt-2.5 text-xs font-medium ${
+                  analysis?.quality?.ready ? 'text-emerald-700' : 'text-slate-600'
+                }`}
+              >
+                {qualityMessage}
               </p>
 
               <button
                 type="button"
                 onClick={handleCaptureSample}
-                disabled={samples.length >= TARGET_SAMPLES}
+                disabled={!canCapture}
                 className="mt-3 w-full rounded-lg border border-indigo-600 bg-white px-4 py-2 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {samples.length >= TARGET_SAMPLES
@@ -195,9 +208,11 @@ export default function AddStaffPage() {
           </div>
 
           <div className="flex flex-col">
-            <span className="mb-2 text-sm font-medium text-slate-700">Live camera preview</span>
+            <span className="mb-2 text-sm font-medium text-slate-700">
+              Live 5-point face check
+            </span>
             <div className="h-72 overflow-hidden rounded-xl bg-slate-900 md:h-full md:min-h-80">
-              <CameraView />
+              <CameraView detectFaces onAnalysisChange={handleAnalysisChange} />
             </div>
           </div>
         </form>
